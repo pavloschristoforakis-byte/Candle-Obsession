@@ -89,10 +89,14 @@
                 <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
                 <span class="visually-hidden">Evening mode</span>
             </button>
-            <button type="button" class="icon-button snow-toggle" data-snow-toggle aria-pressed="false" hidden>
-                <svg class="icon" aria-hidden="true"><use href="#i-snowflake"></use></svg>
-                <span class="visually-hidden">Falling snow</span>
-            </button>
+            @if (Catalog.Settings.ShowSnowButton)
+            {
+                @* Switched on or off in the admin pages (Products → Website options). *@
+                <button type="button" class="icon-button snow-toggle" data-snow-toggle aria-pressed="false" hidden>
+                    <svg class="icon" aria-hidden="true"><use href="#i-snowflake"></use></svg>
+                    <span class="visually-hidden">Falling snow</span>
+                </button>
+            }
             <a href="/cart" class="cart-link" id="cart-link" data-cart-open aria-label="Shopping cart, 0 items">
                 <svg class="icon" aria-hidden="true"><use href="#i-bag"></use></svg>
                 <span class="cart-count" id="cart-count" data-cart-count aria-hidden="true">0</span>
@@ -153,7 +157,6 @@
     </footer>
 
     <div id="cart-drawer-root" data-island="cart-drawer"></div>
-    <div class="evening-veil" aria-hidden="true"></div>
 
     <script type="application/json" id="co-catalog">@Html.Raw(Catalog.ToClientJson().Replace("</", "<\\/"))</script>
     <script type="module" src="~/dist/app.js" asp-append-version="true"></script>

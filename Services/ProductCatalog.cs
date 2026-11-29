@@ -72,6 +72,9 @@ public sealed class ProductCatalog
     public IReadOnlyList<ProductCategory> Categories => _current.Doc.Categories;
     public IReadOnlyList<GiftGuide> Guides => _current.Doc.Guides;
 
+    /// <summary>Website options from the admin pages (e.g. whether the snow button is shown).</summary>
+    public SiteSettings Settings => _current.Doc.Settings ?? new SiteSettings();
+
     public Product? FindById(string? id) => id is not null && _current.ById.TryGetValue(id, out var p) ? p : null;
     public Product? FindBySlug(string? slug) => slug is not null && _current.BySlug.TryGetValue(slug, out var p) ? p : null;
 

@@ -11,8 +11,18 @@ public sealed class CatalogDocument
     public List<GiftGuide> Guides { get; set; } = new();
     public List<Product> Products { get; set; } = new();
 
+    /// <summary>Website options the owner switches in the admin pages.</summary>
+    public SiteSettings Settings { get; set; } = new();
+
     /// <summary>Keeps fields this class doesn't know (e.g. "$comment") when the admin editor rewrites the file.</summary>
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; set; }
+}
+
+/// <summary>Website-wide switches, saved in the catalogue file and changed at /admin/products.</summary>
+public sealed class SiteSettings
+{
+    /// <summary>Show the snowflake button (falling snow) in the site header.</summary>
+    public bool ShowSnowButton { get; set; } = true;
 }
 
 public sealed class ProductCategory

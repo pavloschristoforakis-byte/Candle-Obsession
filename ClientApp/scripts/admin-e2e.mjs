@@ -88,6 +88,8 @@ async function setSwitch(page, name, on) {
   const input = page.getByRole('switch', { name });
   if ((await input.isChecked()) === on) return;
   await page.locator('label.toggle', { has: input }).click();
+  // Some switches save to the server first, so give them a moment to change.
+  for (let i = 0; i < 50 && (await input.isChecked()) !== on; i++) await page.waitForTimeout(100);
   if ((await input.isChecked()) !== on) throw new Error(`switch ${name} did not turn ${on ? 'on' : 'off'}`);
 }
 
@@ -345,6 +347,21 @@ async function run(label, contextOptions) {
     expect((await context.request.get(`${BASE}/images/products/${uploadedFile}-800.webp`)).status() === 404, 'the photo file should be gone');
     const builtIn = await api(page, 'DeleteImage', { file: 'apple-pie-1' });
     expect(builtIn.status === 400, 'a photo used by Apple Pie must not be deletable');
+  });
+
+  await check(`[${label}] website options: hiding the snow button removes it from the site, showing it brings it back`, async () => {
+    const hasButton = async () => (await (await context.request.get(`${BASE}/`)).text()).includes('data-snow-toggle');
+    await setSwitch(page, /Show the snow button/, true); // in case an interrupted run left it off
+    expect(await hasButton(), 'the snow button should be on the site to start with');
+    await setSwitch(page, /Show the snow button/, false);
+    await page.waitForSelector('.pa-ok');
+    expect(!(await hasButton()), 'the snow button should be gone from the site');
+    await page.reload();
+    await page.waitForSelector('.pa-list > li');
+    expect(!(await page.getByRole('switch', { name: /Show the snow button/ }).isChecked()), 'the option should stay off after a reload');
+    await setSwitch(page, /Show the snow button/, true);
+    await page.waitForSelector('.pa-ok');
+    expect(await hasButton(), 'the snow button should be back on the site');
   });
 
   await check(`[${label}] backup download is the full catalogue; no console errors`, async () => {

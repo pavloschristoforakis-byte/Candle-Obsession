@@ -142,6 +142,17 @@ public class ProductsModel(ProductCatalog catalog, ProductImageStore images, ILo
         return Json(new { state = State() });
     }
 
+    /// <summary>Website options (currently: show the snow button). Takes effect on the next page view.</summary>
+    public IActionResult OnPostSettings([FromBody] SiteSettings? settings)
+    {
+        if (settings is null) return Problem("general", "Nothing to save. Please reload the page and try again.");
+        var errors = catalog.Update(doc => doc.Settings = settings);
+        if (errors.Count > 0) return BadRequest(new { errors = errors.Select(e => new FieldError("general", e)) });
+
+        logger.LogInformation("Admin changed website options: snow button {Snow}", settings.ShowSnowButton ? "shown" : "hidden");
+        return Json(new { state = State() });
+    }
+
     /// <summary>The catalogue file, to keep as a backup or to commit to the code repository.</summary>
     public IActionResult OnGetExport() =>
         File(Encoding.UTF8.GetBytes(catalog.ExportJson()), "application/json", "products.json");
@@ -158,6 +169,7 @@ public class ProductsModel(ProductCatalog catalog, ProductImageStore images, ILo
             products = all,
             categories = catalog.Categories,
             guides = catalog.Guides,
+            settings = catalog.Settings,
             types = ProductEditor.Types,
             stockStatuses = ProductEditor.StockStatuses.Select(s => new { id = s, label = StockStatus.Label(s) }),
             images = images.List().Select(i => new
