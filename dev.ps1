@@ -10,6 +10,16 @@ $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $client = Join-Path $root 'ClientApp'
 
+# A copy of the site left running from an earlier session keeps serving the old version and locks the
+# files the build needs to replace ("file is being used by another process"). Stop it first.
+$exe = Join-Path $root 'bin\Debug\net10.0\Candle_Obsession.exe'
+Get-Process Candle_Obsession -ErrorAction SilentlyContinue |
+    Where-Object { $_.Path -eq $exe } |
+    ForEach-Object {
+        Write-Host "Stopping a copy of the site left running earlier (process $($_.Id))..."
+        Stop-Process -Id $_.Id -Force -Confirm:$false
+    }
+
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 if (-not $env:Admin__Password) {
     # Local-only password so /admin works while developing. Never use this on the live site.
