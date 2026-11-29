@@ -41,14 +41,19 @@ public sealed partial class ProductImageStore
     private readonly string _uploadDir;
     private readonly ILogger<ProductImageStore> _logger;
 
-    static ProductImageStore()
+    /// <summary>
+    /// Loads the image library (it has a native part) on the first upload, not at startup. On a machine it has no
+    /// native build for (e.g. an Intel Mac) the site still runs; only photo uploads report a problem.
+    /// </summary>
+    private static readonly Lazy<bool> NativeReady = new(() =>
     {
         // Keep one big phone photo from using all the memory of a small server.
         ResourceLimits.Width = 12000;
         ResourceLimits.Height = 12000;
         ResourceLimits.Memory = 384UL * 1024 * 1024;
         ResourceLimits.Thread = 2;
-    }
+        return true;
+    });
 
     public ProductImageStore(string builtInDir, string uploadDir, ILogger<ProductImageStore> logger)
     {
@@ -129,6 +134,13 @@ public sealed partial class ProductImageStore
             foreach (var path in AllPaths(_uploadDir, name)) File.Delete(path);
             return new(null, "We couldn't read that photo. Try saving it as a JPG and uploading it again.");
         }
+        catch (Exception ex) when (ex is DllNotFoundException or TypeInitializationException or BadImageFormatException or EntryPointNotFoundException)
+        {
+            _logger.LogError(ex, "The image library (Magick.NET) can't run on this machine ({Os} {Arch})",
+                System.Runtime.InteropServices.RuntimeInformation.OSDescription, System.Runtime.InteropServices.RuntimeInformation.OSArchitecture);
+            return new(null, "Photo uploads don't work on this computer (the image tool has no version for it). " +
+                             "They work on the live site and on Windows, Linux and Apple Silicon Macs.");
+        }
         finally
         {
             OneAtATime.Release();
@@ -137,6 +149,7 @@ public sealed partial class ProductImageStore
 
     private ImageSaveResult Process(byte[] bytes, MagickFormat format, string name, CropRect? crop)
     {
+        _ = NativeReady.Value;
         var settings = new MagickReadSettings { Format = format };
         var info = new MagickImageInfo(bytes, settings);
         if ((long)info.Width * info.Height > MaxPixels)
