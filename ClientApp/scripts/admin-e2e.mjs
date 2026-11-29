@@ -8,8 +8,8 @@
 //   dotnet run --environment Development --urls http://localhost:5300
 //
 //   E2E_BASE_URL=http://localhost:5300 E2E_ADMIN_PASSWORD=<same password> npm run test:admin
-//   E2E_HEADED=1 ...   (watch it run)      E2E_SHOTS=dir ...   (save screenshots there)
-import { chromium } from 'playwright';
+//   E2E_BROWSER=webkit ... (Safari's engine)   E2E_HEADED=1 ...   (watch it run)      E2E_SHOTS=dir ...   (save screenshots there)
+import { chromium, webkit, firefox } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 import sharp from 'sharp';
 import path from 'node:path';
@@ -18,6 +18,8 @@ import fs from 'node:fs';
 const BASE = (process.env.E2E_BASE_URL || 'http://localhost:5300').replace(/\/$/, '');
 const PASSWORD = process.env.E2E_ADMIN_PASSWORD;
 const HEADED = !!process.env.E2E_HEADED;
+// E2E_BROWSER=webkit runs it in Safari's engine (first: npx playwright install webkit).
+const ENGINE = { chromium, webkit, firefox }[process.env.E2E_BROWSER || 'chromium'];
 const SHOTS = process.env.E2E_SHOTS || '';
 if (!PASSWORD) {
   console.error('Set E2E_ADMIN_PASSWORD to the admin password of the TEST site.');
@@ -81,9 +83,29 @@ async function api(page, handler, body, { token = true } = {}) {
 
 const field = (page, label) => page.getByLabel(label, { exact: true });
 
+/** Turns an on/off switch on or off the way a person does: by clicking its label (the real checkbox is hidden). */
+async function setSwitch(page, name, on) {
+  const input = page.getByRole('switch', { name });
+  if ((await input.isChecked()) === on) return;
+  await page.locator('label.toggle', { has: input }).click();
+  if ((await input.isChecked()) !== on) throw new Error(`switch ${name} did not turn ${on ? 'on' : 'off'}`);
+}
+
+/** Moves a range slider with the keyboard until it reaches `value` (works the same in every browser). */
+async function setSlider(page, label, value) {
+  const slider = field(page, label);
+  await slider.focus();
+  for (let i = 0; i < 200; i++) {
+    const now = Number(await slider.inputValue());
+    if (Math.abs(now - value) < 1e-6) return;
+    await page.keyboard.press(now < value ? 'ArrowRight' : 'ArrowLeft');
+  }
+  throw new Error(`slider ${label} did not reach ${value}`);
+}
+
 async function run(label, contextOptions) {
   console.log(`\n=== ${label} ===`);
-  const browser = await chromium.launch({ headless: !HEADED });
+  const browser = await ENGINE.launch({ headless: !HEADED });
   const context = await browser.newContext(contextOptions);
   const page = await context.newPage();
   const consoleErrors = [];
@@ -206,13 +228,15 @@ async function run(label, contextOptions) {
 
   await check(`[${label}] place the flame on the photo and see it in the preview`, async () => {
     await page.getByRole('button', { name: 'Place the flame' }).click();
-    await page.getByRole('switch', { name: /The wick is visible/ }).check({ force: true });
+    await setSwitch(page, /The wick is visible/, true);
     const media = page.locator('.pa-flame-media');
     const box = await media.boundingBox();
     await media.click({ position: { x: box.width * 0.5, y: box.height * 0.25 } });
     const style = await page.locator('.pa-flame-card').getAttribute('style');
-    expect(/--flame-x:\s*5\d/.test(style) && /--flame-y:\s*2\d/.test(style), `flame not placed where clicked: ${style}`);
-    await field(page, 'Flame size').fill('1.4');
+    const fx = Number(style.match(/--flame-x:\s*([\d.]+)%/)?.[1]);
+    const fy = Number(style.match(/--flame-y:\s*([\d.]+)%/)?.[1]);
+    expect(Math.abs(fx - 50) <= 3 && Math.abs(fy - 25) <= 3, `flame not placed where clicked (50%, 25%): ${style}`);
+    await setSlider(page, 'Flame size', 1.4);
     expect((await page.locator('.pa-preview-card .wick-flame').count()) === 1, 'the preview card should show one flame');
     await page.getByRole('button', { name: 'Light it' }).click();
     expect(await page.locator('.pa-preview-card.is-lit').count(), 'the preview should light');
@@ -260,8 +284,8 @@ async function run(label, contextOptions) {
   await check(`[${label}] edit: change the price, turn animations off, hide it → gone from the shop`, async () => {
     await page.getByRole('button', { name: `Edit ${name}` }).click();
     await field(page, 'Price').fill('11');
-    await page.getByRole('switch', { name: /Light the candle/ }).uncheck({ force: true });
-    await page.getByRole('switch', { name: /Tilt and spotlight/ }).uncheck({ force: true });
+    await setSwitch(page, /Light the candle/, false);
+    await setSwitch(page, /Tilt and spotlight/, false);
     await page.getByRole('button', { name: 'Save changes' }).click();
     await page.waitForSelector('.pa-ok');
     let shop = await (await context.request.get(`${BASE}/shop`)).text();
@@ -270,7 +294,7 @@ async function run(label, contextOptions) {
     expect(!card.includes('is-candle') && card.includes('data-tilt="off"'), `the card should have no flame and no tilt: ${card.slice(0, 300)}`);
 
     await page.getByRole('button', { name: `Edit ${name}` }).click();
-    await page.getByRole('switch', { name: /Show on the website/ }).uncheck({ force: true });
+    await setSwitch(page, /Show on the website/, false);
     await page.getByRole('button', { name: 'Save changes' }).click();
     await page.waitForSelector('.pa-ok');
     shop = await (await context.request.get(`${BASE}/shop`)).text();

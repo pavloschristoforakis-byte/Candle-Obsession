@@ -33,6 +33,10 @@ the site when C#/Razor files change. Stop with Ctrl+C; restart it after editing 
 
 If Windows says running scripts is disabled, run `powershell -ExecutionPolicy Bypass -File .\dev.ps1` instead.
 
+**macOS / Linux:** the same thing with `./dev.sh` (or `./dev.sh --port 5300`). If it says "permission denied",
+run `bash dev.sh`. Photo uploads in the product editor work on Apple Silicon Macs but not Intel Macs (the image
+library has no Intel-Mac build); everything else works on both.
+
 **Step by step (any OS):**
 
 ```bash
