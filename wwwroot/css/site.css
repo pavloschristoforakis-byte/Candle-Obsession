@@ -45,6 +45,10 @@
     --color-line: #dccdbb;       /* hairlines */
     --color-cocoa: #45382f;      /* original brand brown: header text, dark sections */
     --color-espresso: #2f251f;   /* darkest surface (footer, gift guide) */
+    --color-field: #fff;         /* inputs and option boxes */
+    --color-selected: #fbf5ec;   /* a chosen option */
+    --color-accent: var(--color-cocoa);            /* filled buttons, active chips */
+    --color-on-accent: var(--color-text-on-dark);  /* text on those */
 
     /* Text */
     --color-text: #382c24;
@@ -104,6 +108,7 @@ body {
     margin: 0;
     background: var(--color-cream);
     color: var(--color-text);
+    transition: background-color 0.5s, color 0.3s;
     font-family: var(--font-body);
     font-size: var(--step-0);
     line-height: 1.6;
@@ -134,7 +139,7 @@ main { display: block; outline: none; }
 }
 .skip-link {
     position: absolute; left: 12px; top: -60px; z-index: 200; padding: 10px 16px;
-    background: var(--color-cocoa); color: var(--color-text-on-dark); border-radius: var(--radius-sm); text-decoration: none;
+    background: var(--color-accent); color: var(--color-on-accent); border-radius: var(--radius-sm); text-decoration: none;
 }
 .skip-link:focus { top: 12px; }
 
@@ -145,7 +150,7 @@ main { display: block; outline: none; }
 
 /* ---------- Buttons, chips, badges ---------- */
 .button {
-    --btn-bg: var(--color-cocoa); --btn-fg: var(--color-text-on-dark); --btn-border: var(--btn-bg);
+    --btn-bg: var(--color-accent); --btn-fg: var(--color-on-accent); --btn-border: var(--btn-bg);
     display: inline-flex; align-items: center; justify-content: center; gap: 0.55em;
     min-height: 48px; padding: 0.75em 1.5em; border-radius: 999px; border: 1px solid var(--btn-border);
     background: var(--btn-bg); color: var(--btn-fg); font-weight: 500; letter-spacing: 0.04em; text-decoration: none;
@@ -158,7 +163,7 @@ main { display: block; outline: none; }
 .button-large { min-height: 54px; padding: 0.85em 1.9em; font-size: 1.02rem; }
 .button-block { width: 100%; }
 .button-outline { --btn-bg: transparent; --btn-fg: var(--color-cocoa); --btn-border: var(--color-cocoa); }
-.button-outline:hover { --btn-bg: var(--color-cocoa); --btn-fg: var(--color-text-on-dark); }
+.button-outline:hover { --btn-bg: var(--color-accent); --btn-fg: var(--color-on-accent); }
 .button-ghost { --btn-bg: transparent; --btn-fg: var(--color-cocoa); --btn-border: var(--color-line); }
 .button-ghost:hover { --btn-bg: var(--color-sand); --btn-fg: var(--color-cocoa); --btn-border: var(--color-caramel); box-shadow: none; }
 .button-light { --btn-bg: var(--color-paper); --btn-fg: var(--color-cocoa); }
@@ -191,7 +196,7 @@ main { display: block; outline: none; }
     transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 .chip:hover { border-color: var(--color-caramel); color: var(--color-cocoa); }
-.chip.is-active { background: var(--color-cocoa); border-color: var(--color-cocoa); color: var(--color-text-on-dark); }
+.chip.is-active { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
 
 .notice {
     display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.9rem 1.1rem; margin: 1rem 0;
@@ -212,7 +217,7 @@ main { display: block; outline: none; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 input[type="text"], input[type="email"], input[type="tel"], input[type="number"], input[type="password"], select, textarea {
     width: 100%; min-height: 48px; padding: 0.7rem 0.9rem; border: 1px solid var(--color-line); border-radius: 10px;
-    background: #fff; color: var(--color-text); font-size: 1rem; transition: border-color 0.2s, box-shadow 0.2s;
+    background: var(--color-field); color: var(--color-text); font-size: 1rem; transition: border-color 0.2s, box-shadow 0.2s;
 }
 textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid transparent; outline-offset: 1px; border-color: var(--color-amber); box-shadow: 0 0 0 3px rgba(212, 143, 73, 0.3); border-radius: 10px; }
@@ -227,10 +232,10 @@ legend { padding: 0; }
 .choice-list { display: grid; gap: 0.7rem; margin-bottom: 1.2rem; }
 .choice {
     position: relative; display: flex; align-items: center; gap: 0.9rem; padding: 1rem 1.1rem; cursor: pointer;
-    border: 1px solid var(--color-line); border-radius: var(--radius); background: #fff; transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+    border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-field); transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
 }
 .choice:hover { border-color: var(--color-caramel); }
-.choice:has(input:checked) { border-color: var(--color-cocoa); background: #fbf5ec; box-shadow: inset 0 0 0 1px var(--color-cocoa); }
+.choice:has(input:checked) { border-color: var(--color-cocoa); background: var(--color-selected); box-shadow: inset 0 0 0 1px var(--color-cocoa); }
 .choice:has(input:focus-visible) { box-shadow: var(--focus-ring); }
 .choice input { accent-color: var(--color-cocoa); width: 18px; height: 18px; flex-shrink: 0; }
 .choice.is-disabled { opacity: 0.5; cursor: not-allowed; background: #f2ede6; }
@@ -284,7 +289,7 @@ html[data-evening] .evening-toggle .icon-moon { display: none; }
 html[data-evening] .evening-toggle .icon-sun { display: block; }
 html[data-evening] .evening-toggle { background: var(--color-espresso); color: var(--color-glow); }
 /* Falling snow (ClientApp/src/effects/snow.ts): the button, and the click-through canvas the flakes are drawn on.
-   The canvas sits under the sticky header (60) and the evening veil (55), above the page content. */
+   The canvas sits under the sticky header (60), above the page content. */
 .snow-toggle[aria-pressed="true"] { background: #e3edf7; color: #2f5d8a; }
 html[data-evening] .snow-toggle[aria-pressed="true"] { background: #34506e; color: #eaf3fb; }
 .snow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 54; pointer-events: none; }
@@ -297,7 +302,7 @@ html[data-evening] .snow-toggle[aria-pressed="true"] { background: #34506e; colo
 .cart-link .icon { width: 24px; height: 24px; }
 .cart-count {
     position: absolute; top: 4px; right: 2px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
-    background: var(--color-amber); color: #fff; font-size: 0.72rem; font-weight: 600; line-height: 20px; text-align: center;
+    background: var(--color-amber); color: var(--color-on-accent); font-size: 0.72rem; font-weight: 600; line-height: 20px; text-align: center;
     transition: transform 0.3s var(--ease-spring);
 }
 .cart-count.is-empty { background: var(--color-line); color: var(--color-cocoa); }
@@ -504,7 +509,7 @@ a.guide-tile:hover, .guide-link:hover .guide-tile { border-color: rgba(242, 190,
 .guide-count { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: auto; padding-top: 0.6rem; font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-glow); }
 
 /* ---------- Gift sets reveal ---------- */
-.gift-sets { background: linear-gradient(180deg, var(--color-cream), #f4e9db); }
+.gift-sets { background: linear-gradient(180deg, var(--color-cream), var(--color-sand)); }
 .gift-reveal-stage { display: grid; place-items: center; margin-bottom: 2rem; min-height: 0; }
 .gift-set-grid .product-card { transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out), box-shadow 0.6s; }
 html.motion-ok .gift-set-grid.is-wrapped .product-card { opacity: 0; transform: translateY(26px) scale(0.97); }
@@ -577,15 +582,15 @@ html.motion-ok .scent-tag { animation: scent-in 0.6s var(--ease-out) both, scent
 .pd-form { margin: 1.6rem 0 0.5rem; padding: 1.4rem; border-radius: var(--radius-lg); background: var(--color-paper); box-shadow: var(--shadow-sm); }
 .variant-picker legend { font-weight: 500; margin-bottom: 0.6rem; color: var(--color-cocoa); }
 .variant-options { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.1rem; }
-.variant { position: relative; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.4rem 0.9rem; border: 1px solid var(--color-line); border-radius: 999px; cursor: pointer; background: #fff; font-size: 0.93rem; }
+.variant { position: relative; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.4rem 0.9rem; border: 1px solid var(--color-line); border-radius: 999px; cursor: pointer; background: var(--color-field); font-size: 0.93rem; }
 .variant input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.variant:has(input:checked) { border-color: var(--color-cocoa); box-shadow: inset 0 0 0 1px var(--color-cocoa); background: #fbf5ec; }
+.variant:has(input:checked) { border-color: var(--color-cocoa); box-shadow: inset 0 0 0 1px var(--color-cocoa); background: var(--color-selected); }
 .variant:has(input:focus-visible) { box-shadow: var(--focus-ring); }
 .variant:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
 .swatch { width: 20px; height: 20px; border-radius: 50%; background: var(--swatch); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
 .pd-buy { display: flex; gap: 0.8rem; align-items: stretch; flex-wrap: wrap; }
 .pd-buy .button { flex: 1; min-width: 12rem; }
-.qty { display: inline-flex; align-items: center; border: 1px solid var(--color-line); border-radius: 999px; background: #fff; }
+.qty { display: inline-flex; align-items: center; border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-field); }
 .qty input { width: 3rem; min-height: 46px; border: 0; text-align: center; padding: 0; background: transparent; -moz-appearance: textfield; appearance: textfield; }
 .qty input::-webkit-inner-spin-button, .qty input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .qty-btn { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--color-cocoa); }
@@ -606,7 +611,7 @@ html.motion-ok .scent-tag { animation: scent-in 0.6s var(--ease-out) both, scent
 .pd-more summary::-webkit-details-marker { display: none; }
 .pd-more summary::after { content: ""; flex: none; width: 0.5rem; height: 0.5rem; margin-right: 0.25rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-25%) rotate(45deg); transition: transform 0.2s ease; }
 .pd-more[open] summary::after { transform: translateY(25%) rotate(-135deg); }
-.related { background: linear-gradient(180deg, #f4e9db, var(--color-cream) 60%); }
+.related { background: linear-gradient(180deg, var(--color-sand), var(--color-cream) 60%); }
 
 /* ---------- Cart page ---------- */
 .cart-section { padding: clamp(3rem, 7vw, 5rem) var(--gutter); min-height: 60vh; }
@@ -623,7 +628,7 @@ html.motion-ok .scent-tag { animation: scent-in 0.6s var(--ease-out) both, scent
 .customer-details, .order-summary { background: var(--color-paper); border-radius: var(--radius-lg); padding: clamp(1.2rem, 3vw, 2.2rem); box-shadow: var(--shadow-sm); }
 .form-section { margin-bottom: 1.8rem; }
 .form-section > legend { display: flex; align-items: center; gap: 0.7rem; font-family: var(--font-display); font-size: var(--step-1); color: var(--color-cocoa); margin-bottom: 1rem; }
-.step { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--color-cocoa); color: #fff; font-family: var(--font-body); font-size: 0.9rem; }
+.step { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); font-family: var(--font-body); font-size: 0.9rem; }
 .delivery-fields { margin-top: 0.5rem; }
 .order-summary { position: sticky; top: calc(var(--header-h) + 16px); }
 .order-summary h2 { font-size: var(--step-1); }
@@ -697,22 +702,57 @@ html.motion-ok .scent-tag { animation: scent-in 0.6s var(--ease-out) both, scent
 html.motion-ok .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out); }
 html.motion-ok .reveal.is-visible { opacity: 1; transform: none; }
 
-/* ---------- Evening mode: page dims, the cursor becomes a soft candle light ---------- */
-.evening-veil {
-    position: fixed; inset: 0; z-index: 55; pointer-events: none; opacity: 0; visibility: hidden;
-    background: radial-gradient(circle 480px at var(--cx, 50%) var(--cy, 35%), rgba(255, 196, 120, 0.10) 0%, rgba(255, 170, 90, 0.04) 35%, rgba(24, 14, 7, 0.22) 70%, rgba(12, 7, 3, 0.32) 100%);
-    transition: opacity 0.8s var(--ease-out), visibility 0.8s;
+/* ---------- Evening mode: a full dark palette (toggle in the header, ClientApp/src/effects/evening.ts) ----------
+   Only tokens change, plus a few places that use fixed light colours. */
+html[data-evening] {
+    --color-cream: #1a1410;
+    --color-paper: #261d17;
+    --color-sand: #30251d;
+    --color-line: #4f3f32;
+    --color-cocoa: #f2e2cd;      /* headings and strong text */
+    --color-espresso: #100c09;   /* footer, announcement: darker than the page */
+    --color-field: #1f1712;
+    --color-selected: #3a2b1f;
+    --color-accent: #e0a05c;     /* filled buttons become candle-gold with dark text */
+    --color-on-accent: #1a1410;
+    --color-text: #f1e7da;
+    --color-text-muted: #c9b6a2;
+    --color-amber: #f0b877;      /* links and eyebrows */
+    --color-caramel: #d99a55;
+    --color-ribbon: #a63a47;
+    --color-success: #9ccf93;
+    --color-danger: #f29a94;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
+    --shadow: 0 12px 34px -12px rgba(0, 0, 0, 0.75);
+    color-scheme: dark;
 }
-html[data-evening] .evening-veil { opacity: 1; visibility: visible; }
-/* Darker text tokens so small text keeps ≥4.5:1 under the veil's 32% outer stop (amber ≈5.1:1, muted ≈5:1). */
-html[data-evening] { --color-text-muted: #5a4939; --color-amber: #6e3f15; }
-html[data-evening] .announcement { position: relative; z-index: 56; }
-@media (pointer: coarse) {
-    .evening-veil { background: radial-gradient(ellipse 120% 90% at 50% 40%, rgba(255, 190, 110, 0.06) 0%, rgba(24, 14, 7, 0.18) 70%, rgba(12, 7, 3, 0.26) 100%); }
-}
-html[data-evening] .main-header { background: rgba(47, 37, 31, 0.94); border-bottom-color: rgba(242, 190, 132, 0.2); }
-html[data-evening] .main-header, html[data-evening] .main-header a, html[data-evening] .brand-name, html[data-evening] .brand-name span { color: var(--color-text-on-dark); }
+html[data-evening] .main-header { background: rgba(26, 20, 16, 0.9); border-bottom-color: rgba(242, 190, 132, 0.18); }
+html[data-evening] .brand-name { color: var(--color-glow); }
 html[data-evening] .main-nav a:hover, html[data-evening] .cart-link:hover, html[data-evening] .icon-button:hover { background: rgba(255, 255, 255, 0.08); }
+html[data-evening] .product-card.is-lit { background: #33251a; }
+html[data-evening] .media-placeholder { background: repeating-linear-gradient(135deg, #2c221b 0 14px, #30251d 14px 28px); }
+html[data-evening] .scent-tag { background: linear-gradient(135deg, #3a2b1f, #33261c); border-color: #5a4533; }
+html[data-evening] .badge-gift { background: #4a3523; color: #f6dcc0; }
+html[data-evening] .badge-muted { background: #3a322c; color: #d8ccc0; }
+html[data-evening] .notice-success { background: #223021; }
+html[data-evening] .notice-alcohol { background: #3b2024; }
+html[data-evening] .draft-notice { background: #3a2e17; border-color: #6b5320; }
+html[data-evening] mark { background: #6b5320; }
+html[data-evening] .choice.is-disabled { background: #221a15; }
+html[data-evening] .toggle-track { background: #5a4a3d; }
+html[data-evening] .admin-table tr.is-selected { background: #3a2b1f; }
+html[data-evening] .smoke-divider svg { stroke: #7d6a59; }
+
+/* ---------- Snow on the light theme: dusk tones, so white flakes and the snow on the (still light) cards show up ---------- */
+html[data-snow]:not([data-evening]) {
+    --color-cream: #cbbdae;
+    --color-sand: #bfb09f;
+    --color-line: #a9977f;
+    /* Text colours darkened to keep at least 4.5:1 on both dusk tones above */
+    --color-text-muted: #4a3b31;
+    --color-amber: #5e340f;
+    --color-success: #254a21;
+}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1000px) {
@@ -761,7 +801,7 @@ html[data-evening] .main-nav a:hover, html[data-evening] .cart-link:hover, html[
     .filter-bar .chip-row > li { flex: 0 0 auto; scroll-snap-align: start; }
     .filter-bar .chip { white-space: nowrap; }
     .filter-bar .chip-guide { background: var(--color-sand); border-color: transparent; }
-    .filter-bar .chip-guide.is-active { background: var(--color-cocoa); border-color: var(--color-cocoa); }
+    .filter-bar .chip-guide.is-active { background: var(--color-accent); border-color: var(--color-accent); }
     .result-count { margin-bottom: 1rem; }
     .announcement { font-size: 0.8rem; padding-top: 0.4rem; padding-bottom: 0.4rem; line-height: 1.35; }
 }
@@ -780,7 +820,6 @@ html[data-evening] .main-nav a:hover, html[data-evening] .cart-link:hover, html[
     /* the candle still lights (steady glow, no flicker) so the interaction keeps its meaning */
     .is-lit .flame { transition: opacity 0.2s !important; }
     .product-card.is-lit .product-media::after { opacity: 0.85; }
-    .evening-veil { transition: none; }
 }
 
 /* ---------- Forced colours (Windows High Contrast): box-shadow rings are dropped, so draw outlines ---------- */
@@ -794,6 +833,6 @@ html[data-evening] .main-nav a:hover, html[data-evening] .cart-link:hover, html[
 
 /* ---------- Print ---------- */
 @media print {
-    .main-header, .main-footer, .announcement, .wax-drip, .evening-veil, .snow-canvas, #cart-drawer-root, .hero-ambient { display: none !important; }
+    .main-header, .main-footer, .announcement, .wax-drip, .snow-canvas, #cart-drawer-root, .hero-ambient { display: none !important; }
     body { background: #fff; }
 }

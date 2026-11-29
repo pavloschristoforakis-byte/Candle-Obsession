@@ -56,10 +56,12 @@
 .pa-preview-card .product-title { font-family: var(--font-display); color: var(--color-cocoa); }
 .pa-preview-card .button { pointer-events: none; }
 .pa-status { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0; font-size: 0.92rem; color: var(--color-text-muted); }
-.pa-status.is-ok { color: #2f4a26; }
+.pa-status.is-ok { color: var(--color-success); }
 .pa-status .icon { flex-shrink: 0; margin-top: 0.15em; }
 
 .pa-section { margin: 0 0 1.2rem; padding: 1.3rem 1.4rem 1.4rem; border-radius: var(--radius-lg); background: var(--color-paper); box-shadow: var(--shadow-sm); }
+.pa-site-options { margin-bottom: 1.4rem; padding-bottom: 0.6rem; }
+.pa-site-options h2 { margin: 0 0 0.2rem; font-size: 1.3rem; }
 .pa-section > h3, .pa-section > summary h3 { margin: 0 0 0.8rem; font-size: 1.3rem; }
 .pa-section > .pa-hint { margin: -0.4rem 0 1rem; }
 .pa-section > summary { cursor: pointer; }
@@ -80,7 +82,7 @@ input[type="color"] { width: 48px; height: 40px; padding: 2px; border: 1px solid
 /* Chips and rows (scent words, notes, answers) */
 .pa-chips, .pa-rows { list-style: none; margin: 0 0 0.5rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .pa-rows { display: grid; }
-.pa-chips li, .pa-rows li { display: flex; align-items: center; justify-content: space-between; gap: 0.3rem; padding: 0.15rem 0.2rem 0.15rem 0.8rem; border-radius: 999px; background: #fbefe0; color: var(--color-cocoa); font-size: 0.93rem; }
+.pa-chips li, .pa-rows li { display: flex; align-items: center; justify-content: space-between; gap: 0.3rem; padding: 0.15rem 0.2rem 0.15rem 0.8rem; border-radius: 999px; background: var(--color-selected); color: var(--color-cocoa); font-size: 0.93rem; }
 .pa-rows li { border-radius: 10px; padding-block: 0.3rem; }
 .pa-chips button, .pa-rows button { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; }
 .pa-chips button:hover, .pa-rows button:hover { background: rgba(0, 0, 0, 0.08); }
@@ -90,12 +92,12 @@ input[type="color"] { width: 48px; height: 40px; padding: 2px; border: 1px solid
 
 /* Cards for versions and customer questions */
 .pa-cards { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.8rem; }
-.pa-cards > li { padding: 1rem 1.1rem; border: 1px solid var(--color-line); border-radius: var(--radius); background: #fff; }
+.pa-cards > li { padding: 1rem 1.1rem; border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-field); }
 .pa-more > summary { cursor: pointer; margin: 0.4rem 0 0.8rem; color: var(--color-amber); font-size: 0.93rem; }
 
 /* Photos on the product */
 .pa-photos { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.8rem; }
-.pa-photos > li { padding: 0.9rem; border: 1px solid var(--color-line); border-radius: var(--radius); background: #fff; }
+.pa-photos > li { padding: 0.9rem; border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-field); }
 .pa-photo-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 1rem; align-items: start; }
 .pa-photo-row > img { width: 96px; height: 120px; object-fit: cover; border-radius: 10px; }
 .pa-photo-fields .form-group { margin-bottom: 0.7rem; }
@@ -114,7 +116,7 @@ input[type="color"] { width: 48px; height: 40px; padding: 2px; border: 1px solid
 .pa-savebar {
   position: sticky; bottom: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.7rem;
   margin: 1.5rem calc(var(--gutter, 1rem) * -1) 0; padding: 0.8rem var(--gutter, 1rem) max(0.8rem, env(safe-area-inset-bottom));
-  background: rgba(247, 241, 232, 0.96); border-top: 1px solid var(--color-line); backdrop-filter: blur(6px);
+  background: var(--color-cream); border-top: 1px solid var(--color-line);
 }
 .pa-savebar-state { margin-right: auto; color: var(--color-text-muted); font-size: 0.93rem; }
 .pa-danger-zone { justify-content: space-between; margin: 1.5rem 0 0; }
@@ -170,7 +172,4 @@ input[type="color"] { width: 48px; height: 40px; padding: 2px; border: 1px solid
   .pa-photo-row > img { width: 72px; height: 90px; }
   .pa-editor-side { grid-template-columns: minmax(0, 150px) minmax(0, 1fr); }
   .pa-savebar-state { flex-basis: 100%; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pa-savebar { backdrop-filter: none; }
 }

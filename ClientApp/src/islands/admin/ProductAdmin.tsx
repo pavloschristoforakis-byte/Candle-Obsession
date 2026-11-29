@@ -859,6 +859,26 @@ function ProductAdmin({ api }: { api: AdminApi }) {
           <Icon id="check" /> {notice}
         </p>
       )}
+      <section className="pa-section pa-site-options" aria-labelledby="pa-site-options-title">
+        <h2 id="pa-site-options-title">Website options</h2>
+        <Toggle
+          label="Show the snow button"
+          hint={state.settings.showSnowButton ? 'Visitors see a snowflake button in the header and can turn falling snow on.' : 'Hidden: no snowflake button, and no snow for anyone.'}
+          checked={state.settings.showSnowButton}
+          onChange={async (showSnowButton) => {
+            setBusy(true);
+            setNotice(null);
+            try {
+              setState(await api.saveSettings({ ...state.settings, showSnowButton }));
+              setNotice(showSnowButton ? 'The snow button is now shown on the website.' : 'The snow button is now hidden on the website.');
+            } catch (e) {
+              setNotice(e instanceof AdminError ? e.message : 'Could not save the option.');
+            } finally {
+              setBusy(false);
+            }
+          }}
+        />
+      </section>
       <ProductList
         state={state}
         busy={busy}

@@ -1,9 +1,10 @@
 // Optional falling snow (the snowflake button next to evening mode).
 //
-//  • Flakes are drawn on one fixed, click-through <canvas> over the page.
+//  • Flakes are drawn on one fixed, click-through <canvas> over the page. On the light theme the page
+//    background turns to dusk tones while it snows (html[data-snow] in site.css) so the snow shows up.
 //  • Some flakes are "landers": when one reaches the top edge of a card it settles there, rests for a
-//    few seconds and melts away. The rest fall straight past, and each card only holds a limited amount,
-//    so snow dusts the cards without ever piling up.
+//    while and melts away. The rest fall straight past, and each card only holds a limited amount,
+//    so a small drift builds on the cards without ever burying them.
 //  • Settled snow belongs to its card, so it stays put on the card while the page scrolls.
 //  • Hovering a card (or lighting its candle) warms it: its snow slowly melts and nothing new settles
 //    there until the pointer leaves.
@@ -14,8 +15,9 @@ import { prefersReducedMotion, random, storage } from '../lib/util';
 const KEY = 'co.snow';
 /** What snow can land on. */
 const SURFACES = '.product-card:not(.pd-slide), .guide-tile, .cart-summary, .loyalty-card';
-const LAND_CHANCE = 0.4; // share of flakes that may settle; the others fall through
-const REST_MS: [number, number] = [5000, 11000];
+const LAND_CHANCE = 0.7; // share of flakes that may settle; the others fall through
+const REST_MS: [number, number] = [14000, 30000];
+const MAX_DEPTH = 8; // px: how high snow can build up on a full card
 const MELT_MS = 1600;
 const WARM_MELT_MS: [number, number] = [2200, 5200]; // how long snow on a hovered card takes to melt
 
@@ -32,6 +34,8 @@ interface Flake {
 interface Settled {
   /** Position along the card's top edge, 0–1. */
   at: number;
+  /** How far above the edge it rests (px), so later flakes build a small drift. */
+  lift: number;
   r: number;
   /** Time it melts completely (performance.now()); Infinity for the still, reduced-motion dusting. */
   until: number;
@@ -98,12 +102,12 @@ export function initSnow(): void {
     surfaces = Array.from(document.querySelectorAll<HTMLElement>(SURFACES));
   };
 
-  const capacity = (cardWidth: number) => Math.max(6, Math.round(cardWidth / 11));
+  const capacity = (cardWidth: number) => Math.max(14, Math.round(cardWidth / 2.6));
 
   /** One flake: a faint cool shadow first, so white snow also shows on the cream page. */
   const dot = (x: number, y: number, r: number, alpha: number) => {
     if (!ctx) return;
-    ctx.globalAlpha = alpha * 0.35;
+    ctx.globalAlpha = alpha * 0.45;
     ctx.fillStyle = '#7f93ad';
     ctx.beginPath();
     ctx.arc(x, y + 0.6, r + 0.9, 0, Math.PI * 2);
@@ -141,7 +145,7 @@ export function initSnow(): void {
         if (left <= 0) continue;
         pile[kept++] = s;
         const strength = Math.min(1, left / s.fade);
-        dot(rect.left + s.at * rect.width, rect.top - s.r * 0.35, s.r * (0.55 + 0.45 * strength), strength * 0.95);
+        dot(rect.left + s.at * rect.width, rect.top - s.r * 0.35 - s.lift * strength, s.r * (0.55 + 0.45 * strength), strength * 0.95);
       }
       pile.length = kept;
     }
@@ -171,7 +175,9 @@ export function initSnow(): void {
             let pile = piles.get(el);
             if (!pile) piles.set(el, (pile = []));
             if (!warm && pile.length < capacity(rect.width)) {
-              pile.push({ at: (f.x - rect.left) / rect.width, r: f.r, until: now + random(REST_MS[0], REST_MS[1]), fade: MELT_MS });
+              // The fuller the card, the higher a new flake can come to rest.
+              const lift = random(0, MAX_DEPTH * (pile.length / capacity(rect.width)));
+              pile.push({ at: (f.x - rect.left) / rect.width, lift, r: f.r, until: now + random(REST_MS[0], REST_MS[1]), fade: MELT_MS });
               flakes[i] = newFlake(false);
             } else {
               f.lands = false; // the card is full or warm: this one falls through
@@ -203,7 +209,7 @@ export function initSnow(): void {
       for (const el of surfaces) {
         if (piles.has(el)) continue;
         const count = Math.round(capacity(el.getBoundingClientRect().width) * 0.6);
-        piles.set(el, Array.from({ length: count }, () => ({ at: random(0.06, 0.94), r: random(1.2, 3), until: Infinity, fade: MELT_MS })));
+        piles.set(el, Array.from({ length: count }, () => ({ at: random(0.06, 0.94), lift: random(0, MAX_DEPTH * 0.6), r: random(1.2, 3), until: Infinity, fade: MELT_MS })));
       }
       ctx.clearRect(0, 0, width, height);
       drawSettled(0, true);

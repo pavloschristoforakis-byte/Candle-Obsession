@@ -78,8 +78,13 @@ export interface LibraryImage {
   usedBy: string[];
 }
 
+export interface SiteSettings {
+  showSnowButton: boolean;
+}
+
 export interface AdminState {
   products: Product[];
+  settings: SiteSettings;
   categories: { id: string; name: string }[];
   guides: { id: string; name: string; maxPriceEur?: number | null }[];
   types: string[];
@@ -262,6 +267,10 @@ export class AdminApi {
     }
     const result = await this.send<{ file: string; warning?: string; state: AdminState }>('Upload', { method: 'POST', body: form });
     return { ...result, state: normalizeState(result.state) };
+  }
+
+  async saveSettings(settings: SiteSettings): Promise<AdminState> {
+    return normalizeState((await this.post<{ state: AdminState }>('Settings', settings)).state);
   }
 
   async deleteImage(file: string): Promise<AdminState> {
