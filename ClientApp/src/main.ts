@@ -5,6 +5,7 @@ import { initShop } from './ui/shop';
 import { initCheckout } from './ui/checkoutPage';
 import { calmFlames, initFlames, resumeFlicker } from './effects/flame';
 import { initEvening } from './effects/evening';
+import { initSnow, refreshSnow } from './effects/snow';
 import { initCardSpotlight, initReveal } from './effects/cards';
 import { initIslands } from './islands';
 import { onReducedMotionChange } from './lib/util';
@@ -30,12 +31,14 @@ function start(): void {
   safe('spotlight', () => initCardSpotlight());
   safe('reveal', initReveal);
   safe('evening', initEvening);
+  safe('snow', initSnow);
   safe('islands', initIslands);
   // If the visitor turns on "reduce motion" while the page is open, stop decorative motion right away.
   safe('reduced-motion', () =>
     onReducedMotionChange((reduced) => {
       if (reduced) calmFlames();
       else resumeFlicker();
+      refreshSnow();
     }),
   );
 }

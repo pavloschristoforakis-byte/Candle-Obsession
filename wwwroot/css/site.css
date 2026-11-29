@@ -283,6 +283,11 @@ legend { padding: 0; }
 html[data-evening] .evening-toggle .icon-moon { display: none; }
 html[data-evening] .evening-toggle .icon-sun { display: block; }
 html[data-evening] .evening-toggle { background: var(--color-espresso); color: var(--color-glow); }
+/* Falling snow (ClientApp/src/effects/snow.ts): the button, and the click-through canvas the flakes are drawn on.
+   The canvas sits under the sticky header (60) and the evening veil (55), above the page content. */
+.snow-toggle[aria-pressed="true"] { background: #e3edf7; color: #2f5d8a; }
+html[data-evening] .snow-toggle[aria-pressed="true"] { background: #34506e; color: #eaf3fb; }
+.snow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 54; pointer-events: none; }
 
 .cart-link {
     position: relative; display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
@@ -789,6 +794,6 @@ html[data-evening] .main-nav a:hover, html[data-evening] .cart-link:hover, html[
 
 /* ---------- Print ---------- */
 @media print {
-    .main-header, .main-footer, .announcement, .wax-drip, .evening-veil, #cart-drawer-root, .hero-ambient { display: none !important; }
+    .main-header, .main-footer, .announcement, .wax-drip, .evening-veil, .snow-canvas, #cart-drawer-root, .hero-ambient { display: none !important; }
     body { background: #fff; }
 }

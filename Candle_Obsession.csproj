@@ -9,6 +9,20 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);App_Data\**</DefaultItemExcludes>
   </PropertyGroup>
 
+  <!-- Product photos: the admin product editor adds files here while the site runs. If they were part of the
+       project, `dotnet watch` (dev.ps1 / dev.sh) would restart the site on every upload and cut the upload off.
+       So they are left out of the project (served by the StaticFiles middleware in Program.cs) and copied
+       into the publish output by the target below instead. -->
+  <PropertyGroup>
+    <DefaultItemExcludes>$(DefaultItemExcludes);wwwroot\images\products\**</DefaultItemExcludes>
+  </PropertyGroup>
+  <Target Name="PublishProductImages" AfterTargets="Publish">
+    <ItemGroup>
+      <ProductImageFiles Include="$(MSBuildProjectDirectory)\wwwroot\images\products\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ProductImageFiles)" DestinationFolder="$(PublishDir)wwwroot\images\products\%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
+
   <ItemGroup>
     <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="15.1.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
